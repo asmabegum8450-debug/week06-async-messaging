@@ -1,0 +1,25 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ['15672:15672']
+    volumes: ['broker:/var/lib/rabbitmq']
+    healthcheck:
+      test: ['CMD','rabbitmq-diagnostics','-q','ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    build: .
+    ports: ['8080:8080']
+    volumes: ['data:/data']
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+  worker:
+    build: .
+    command: python worker.py
+    volumes: ['data:/data']
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+volumes:
+  data:
+  broker:
